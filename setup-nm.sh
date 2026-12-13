@@ -1,23 +1,27 @@
 #!/bin/sh
 #==EJECUCION==#
-if [[ "$EUID" -ne 0 ]]; then
+if [ "$(id -u)" -ne 0 ]; then
   echo "Error: Este script debe ejecutarse con privilegios de administrador (usa sudo o doas)." >&2
   exit 1
 fi
 
 #==REPOSITORIOS-Y-OTRAS-COSAS
 while true; do
-  read -r -p "¿Tienes el repositorio community en el archivo de repositories? [s/n]: " respuesta
-  case "${respuesta,,}" in
-    s)
+  printf "¿Tienes el repositorio community en el archivo de repositories? [s/n]: "
+  read -r respuesta
+  case "$respuesta" in
+    [sS])
       echo "Continuando con el script"
       break
       ;;
-    n)
+    [nN])
       echo "Agregando entonces el repo al archivo"
-      cat > /etc/apk/repositories << 'EOF'
+      if ! grep -q "community" /etc/apk/repositories 2>/dev/null; then
+        cat >> /etc/apk/repositories << 'EOF'
 http://dl-cdn.alpinelinux.org/alpine/v3.25/community
 EOF
+      fi
+      break
       ;;
     *)
       echo "Entrada no válida. Escribe 's' para continuar o 'n' para agregar el repo."
@@ -44,6 +48,7 @@ setup-devd udev
 
 #==CONFIGURANDO-ARCHIVOS-DE-CONFIG==#
 # NetworkManager.conf
+mkdir -p /etc/NetworkManager
 touch /etc/NetworkManager/NetworkManager.conf
 cat > /etc/NetworkManager/NetworkManager.conf << 'EOF'
 [main]
@@ -55,7 +60,8 @@ wifi.backend=wpa_supplicant
 EOF
 
 # interfaces
-rm /etc/network/interfaces
+mkdir -p /etc/network
+rm -f /etc/network/interfaces
 touch /etc/network/interfaces
 cat > /etc/network/interfaces << 'EOF'
 auto lo
