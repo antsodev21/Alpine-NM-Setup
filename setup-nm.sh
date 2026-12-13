@@ -16,11 +16,9 @@ while true; do
       ;;
     [nN])
       echo "Agregando entonces el repo al archivo"
-      if ! grep -q "community" /etc/apk/repositories 2>/dev/null; then
-        cat >> /etc/apk/repositories << 'EOF'
+      cat >> /etc/apk/repositories << 'EOF'
 http://dl-cdn.alpinelinux.org/alpine/v3.25/community
 EOF
-      fi
       break
       ;;
     *)
